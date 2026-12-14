@@ -13,7 +13,7 @@
     2. O Problema (Prevalência e Causas): Detalhar números globais e nacionais.
     3. O "Porquê" (Fardo e Limites): Fardo elevado e limitação dos tratamentos.
     4. A Esperança (Potencial de Prevenção): Estatística de "45% prevenível".
-    5. O "Como" (14 Fatores de Risco): Detalhar os 14 fatores de risco modificáveis + Aconselhamento Gemini.
+    5. O "Como" (14 Fatores de Risco): Detalhar os 14 fatores de risco modificáveis + Recomendações preventivas.
     6. A Estratégia (Brain Health Check-up): O fluxo de 4 passos nos Cuidados de Saúde Primários.
     7. A Conclusão: O Imperativo da Intervenção Multicomponente.
     -->
@@ -232,16 +232,16 @@
                 </div>
             </div>
            
-            <!-- Gemini API Feature 1: Risk Factor Deep Dive -->
+            <!-- Recomendações preventivas -->
             <div class="stat-card mt-10 p-6">
                 <h3 class="text-2xl font-bold text-[#004AAD] mb-4 flex items-center">
-                    Ações Preventivas Detalhadas ✨
+                    Ações Preventivas Detalhadas
                 </h3>
-                <p class="text-gray-600 mb-4">Selecione um fator de risco para obter as recomendações mais recentes e baseadas em evidências sobre como o gerir ou mitigar (Powered by Gemini Search).</p>
+                <p class="text-gray-600 mb-4">Selecione um fator de risco para consultar propostas de intervenção nos cuidados de saúde primários, fundamentadas na Lancet Commission (2024) e nas orientações da OMS (2026). Conteúdo sujeito a validação clínica.</p>
                 <div class="flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-4 mb-4">
-                    <select id="riskFactorSelect" class="p-3 border border-gray-300 rounded-lg w-full md:w-2/3 focus:outline-none focus:ring-2 focus:ring-[#0094FF]">
+                    <select id="riskFactorSelect" aria-label="Fator de risco" class="p-3 border border-gray-300 rounded-lg w-full md:w-2/3 focus:outline-none focus:ring-2 focus:ring-[#0094FF]">
                         <option value="">Selecione um Fator de Risco...</option>
-                        <option value="Hipertensão">Hipertensão (PA ≤ 130 mmHg)</option>
+                        <option value="Hipertensão">Hipertensão (controlo da pressão arterial)</option>
                         <option value="Obesidade na Meia-Idade">Obesidade na Meia-Idade</option>
                         <option value="Diabetes Mellitus">Diabetes Mellitus (Controlo Glicémico)</option>
                         <option value="Colesterol LDL Elevado">Colesterol LDL Elevado</option>
@@ -257,15 +257,22 @@
                         <option value="Poluição Atmosférica">Poluição Atmosférica (Redução da Exposição)</option>
                     </select>
                     <button id="generateAdviceButton" class="w-full md:w-1/3 bg-[#0094FF] text-white p-3 rounded-lg font-semibold hover:bg-[#004AAD] transition-colors">
-                        Obter Aconselhamento ✨
+                        Consultar recomendações
                     </button>
                 </div>
-                <div id="adviceOutput" class="mt-4 p-4 border border-[#B3E5FC] rounded-lg bg-[#F0F9FF] min-h-[100px] text-gray-700">
+                <div id="adviceOutput" role="status" aria-live="polite" class="mt-4 p-4 border border-[#B3E5FC] rounded-lg bg-[#F0F9FF] min-h-[100px] text-gray-700">
                     <p>Aguardando a seleção de um fator de risco...</p>
                 </div>
-                <div id="adviceCitations" class="text-xs text-gray-500 mt-2"></div>
+                <div id="adviceCitations" class="mt-4 p-4 border border-gray-200 rounded-lg text-sm text-gray-700">
+                    <h4 class="font-bold text-[#004AAD] mb-2">Referências científicas de base</h4>
+                    <ul class="list-disc pl-5 space-y-3">
+                        <li><a href="https://doi.org/10.1016/S0140-6736(24)01296-0" target="_blank" rel="noopener noreferrer" class="underline text-[#004AAD] font-semibold">Lancet Commission 2024</a><br>Livingston et al. <em>Dementia prevention, intervention, and care: 2024 report of the Lancet standing Commission.</em></li>
+                        <li><a href="https://www.who.int/publications/i/item/9789240123557" target="_blank" rel="noopener noreferrer" class="underline text-[#004AAD] font-semibold">Organização Mundial da Saúde — Risk reduction of cognitive decline and dementia, 2.ª edição (2026)</a></li>
+                    </ul>
+                    <p class="mt-3 text-xs">Referências gerais da secção; a força da evidência varia consoante o fator de risco e a intervenção.</p>
+                </div>
             </div>
-            <!-- End Gemini API Feature 1 -->
+            <!-- Fim das recomendações preventivas -->
 
         </section>
 
@@ -535,125 +542,103 @@
                 }
             });
 
-            // --- Gemini API Implementations ---
-
-            const apiKey = "";
-            const LLM_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
-
-            // Helper for exponential backoff
-            const fetchWithRetry = async (url, options, retries = 3) => {
-                for (let i = 0; i < retries; i++) {
-                    try {
-                        const response = await fetch(url, options);
-                        if (response.status === 429 && i < retries - 1) {
-                            console.warn(`Retry attempt ${i + 1} for 429.`);
-                            await new Promise(resolve => setTimeout(resolve, Math.pow(2, i) * 1000 + Math.random() * 1000));
-                            continue;
-                        }
-                        if (!response.ok) {
-                            throw new Error(`HTTP error! status: ${response.status}`);
-                        }
-                        return response;
-                    } catch (error) {
-                        if (i === retries - 1) {
-                            throw error;
-                        }
-                    }
-                }
-            };
-           
-            // --- Feature 1: Risk Factor Deep Dive (Search Grounding) ---
-
-            const adviceSelect = document.getElementById('riskFactorSelect');
-            const generateButton = document.getElementById('generateAdviceButton');
-            const adviceOutput = document.getElementById('adviceOutput');
-            const adviceCitations = document.getElementById('adviceCitations');
-
-            const callGeminiApiForText = async (query) => {
-                const systemPrompt = "Aja como um especialista em saúde cerebral e prevenção de demência. Forneça uma resposta concisa de 2-3 parágrafos, focada em ações práticas e baseadas em evidências para mitigar o seguinte fator de risco, incluindo metas concretas (ex: PA < 130 mmHg). Utilize as fontes de pesquisa disponíveis.";
-               
-                const payload = {
-                    contents: [{
-                        parts: [
-                            { text: query },
-                            { text: "Responda em Português de Portugal. Formate a resposta usando parágrafos e negrito para destacar metas ou recomendações chave." }
-                        ]
-                    }],
-                    tools: [{ "google_search": {} }],
-                    systemInstruction: {
-                        parts: [{ text: systemPrompt }]
-                    },
-                };
-
-                const options = {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                };
-
-                try {
-                    const response = await fetchWithRetry(LLM_API_URL, options);
-                    const result = await response.json();
-                    const candidate = result.candidates?.[0];
-
-                    if (candidate && candidate.content?.parts?.[0]?.text) {
-                        const text = candidate.content.parts[0].text;
-                        let sources = [];
-                        const groundingMetadata = candidate.groundingMetadata;
-                        if (groundingMetadata && groundingMetadata.groundingAttributions) {
-                            sources = groundingMetadata.groundingAttributions
-                                .map(attribution => ({
-                                    uri: attribution.web?.uri,
-                                    title: attribution.web?.title,
-                                }))
-                                .filter(source => source.uri && source.title);
-                        }
-                        return { text, sources };
-                    } else {
-                        return { text: "Erro: Não foi possível obter aconselhamento detalhado. Tente novamente.", sources: [] };
-                    }
-                } catch (error) {
-                    console.error("Gemini API Error:", error);
-                    return { text: "Ocorreu um erro ao comunicar com a API. Por favor, verifique a sua ligação ou tente mais tarde.", sources: [] };
-                }
-            };
-
-            generateButton.addEventListener('click', async () => {
-                const factor = adviceSelect.value;
-                if (!factor) {
-                    adviceOutput.innerHTML = '<p class="text-red-600">Por favor, selecione um fator de risco na lista.</p>';
-                    adviceCitations.innerHTML = '';
+            // Recomendações locais, sem API.
+            const recommendations = {
+    "Hipertensão": [
+        "Avaliar regularmente a pressão arterial e o risco cardiovascular.",
+        "Promover adesão terapêutica, atividade física e redução do sal.",
+        "Individualizar objetivos tensionais segundo idade, fragilidade e tolerância."
+    ],
+    "Obesidade na Meia-Idade": [
+        "Avaliar IMC, perímetro abdominal e risco metabólico.",
+        "Promover alimentação equilibrada e atividade física adaptada.",
+        "Definir objetivos realistas de gestão ponderal e referenciar para nutrição quando indicado."
+    ],
+    "Diabetes Mellitus": [
+        "Monitorizar controlo glicémico e risco cardiovascular.",
+        "Promover autocuidado, alimentação equilibrada e adesão terapêutica.",
+        "Individualizar metas de HbA1c e prevenir hipoglicemias; não intensificar tratamento apenas para prevenir demência."
+    ],
+    "Colesterol LDL Elevado": [
+        "Avaliar perfil lipídico e risco cardiovascular global.",
+        "Promover alimentação rica em fibra e substituição de gorduras saturadas por insaturadas.",
+        "Considerar terapêutica hipolipemiante segundo indicação cardiovascular, não exclusivamente para prevenir demência."
+    ],
+    "Inatividade Física": [
+        "Avaliar capacidade funcional e barreiras à atividade.",
+        "Incentivar progressivamente 150–300 minutos semanais de atividade moderada, se adequado.",
+        "Integrar fortalecimento muscular pelo menos dois dias por semana e reduzir sedentarismo."
+    ],
+    "Tabagismo": [
+        "Identificar consumo de tabaco e disponibilidade para cessação.",
+        "Realizar aconselhamento breve e acordar um plano de cessação.",
+        "Oferecer apoio comportamental e avaliação de terapêutica de cessação quando indicada."
+    ],
+    "Consumo Excessivo de Álcool": [
+        "Avaliar consumo e padrões de risco, por exemplo com AUDIT-C.",
+        "Aconselhar redução ou abstinência; não recomendar iniciar consumo por motivos de saúde.",
+        "Referenciar consumo nocivo ou dependência; avaliar risco de abstinência antes de interrupção abrupta."
+    ],
+    "Traumatismo Cranioencefálico (TCE)": [
+        "Promover uso de capacete e cinto de segurança nas situações indicadas.",
+        "Avaliar risco de queda, equilíbrio, medicação e segurança domiciliária.",
+        "Incentivar medidas de proteção no trabalho e desporto e avaliação clínica após traumatismo."
+    ],
+    "Baixa Escolaridade": [
+        "Facilitar acesso a aprendizagem ao longo da vida e literacia em saúde.",
+        "Incentivar atividades cognitivas significativas, como leitura, jogos ou aprendizagem de competências.",
+        "Adaptar materiais à literacia individual; não apresentar treino cognitivo como garantia de prevenção."
+    ],
+    "Perda Auditiva não corrigida": [
+        "Questionar dificuldades auditivas e impacto na comunicação.",
+        "Encaminhar para avaliação auditiva e correção quando indicada.",
+        "Apoiar utilização de próteses auditivas e reduzir exposição a ruído intenso."
+    ],
+    "Défice Visual não corrigido": [
+        "Questionar dificuldades visuais e impacto funcional.",
+        "Facilitar avaliação visual e correção refrativa ou tratamento quando indicado.",
+        "Promover seguimento oftalmológico conforme risco e apoiar acesso a cuidados."
+    ],
+    "Depressão": [
+        "Identificar sintomas depressivos e avaliar impacto funcional e risco suicidário quando indicado.",
+        "Facilitar avaliação clínica e tratamento adequado, psicológico e/ou farmacológico.",
+        "Monitorizar resposta e promover apoio social; o benefício direto do tratamento na prevenção da demência permanece incerto."
+    ],
+    "Isolamento Social": [
+        "Avaliar rede de apoio, solidão e barreiras à participação.",
+        "Identificar atividades comunitárias significativas e acessíveis.",
+        "Articular com recursos sociais e comunitários e acompanhar a participação."
+    ],
+    "Poluição Atmosférica": [
+        "Consultar índices locais de qualidade do ar e adaptar atividades em episódios de poluição elevada.",
+        "Privilegiar percursos afastados de tráfego intenso quando possível, sem abandonar atividade física.",
+        "Promover ambientes interiores sem fumo e medidas comunitárias de redução da exposição."
+    ]
+};
+            const select = document.getElementById('riskFactorSelect');
+            const output = document.getElementById('adviceOutput');
+            document.getElementById('generateAdviceButton').addEventListener('click', () => {
+                output.replaceChildren();
+                const factor = select.value;
+                if (!Object.hasOwn(recommendations, factor)) {
+                    output.textContent = 'Por favor, selecione um fator de risco.';
                     return;
                 }
+                const heading = document.createElement('h4');
+                heading.className = 'font-bold text-lg mb-3 text-[#004AAD]';
+                heading.textContent = factor;
+                const list = document.createElement('ul');
+                list.className = 'list-disc pl-5 space-y-2';
+                recommendations[factor].forEach(action => {
+                    const li = document.createElement('li'); li.textContent = action; list.append(li);
+                });
+                const note = document.createElement('p');
+                note.className = 'mt-4 text-sm';
+                note.textContent = 'Propostas de intervenção a validar pelo Grupo de Trabalho das Demências. Adaptar à situação clínica e às normas em vigor. A redução do risco não garante a prevenção da demência.';
+                output.append(heading, list, note);
 
-                adviceOutput.innerHTML = '<p class="text-center text-[#004AAD] font-semibold flex items-center justify-center"><span class="animate-spin mr-2">⟳</span> A gerar o aconselhamento mais recente para ' + factor + '...</p>';
-                adviceCitations.innerHTML = '';
-                generateButton.disabled = true;
-
-                const query = `Forneça ações práticas de prevenção de demência focadas no fator de risco: ${factor}.`;
-                const { text, sources } = await callGeminiApiForText(query);
-
-                // Substitui quebras de linha duplas por novos parágrafos HTML e simples por <br>
-                const formattedText = text
-                    .split('\n\n')
-                    .map(p => `<p class="mb-3">${p.replace(/\n/g, ' ')}</p>`)
-                    .join('');
-
-                adviceOutput.innerHTML = formattedText;
-               
-                if (sources.length > 0) {
-                    const sourceHtml = 'Fontes (clique para detalhes): ' + sources.map((s, index) =>
-                        `<a href="${s.uri}" target="_blank" class="text-[#0094FF] hover:underline">${s.title} (${index + 1})</a>`
-                    ).join(' | ');
-                    adviceCitations.innerHTML = sourceHtml;
-                } else {
-                    adviceCitations.innerHTML = 'Nenhuma fonte específica encontrada pela pesquisa.';
-                }
-
-                generateButton.disabled = false;
             });
-           
-            // TTS related functions and variables were fully removed to clean up the code.
+            select.addEventListener('change', () => { output.textContent = 'Clique em Consultar recomendações.'; });
         });
     </script>
 </body>
