@@ -1,13 +1,14 @@
 [
-  "index.html",
-  "mim@uf",
-  "Investigacao.html",
-  "Cuidador.html",
-  "Formacao.html",
-  "Vacinacao.html",
-  "FerramentasDeAvaliacao.html",
   "CriteriosDeReferenciacao.html",
+  "Cuidador.html",
+  "FatoresDeRisco.html",
+  "FerramentasDeAvaliacao.html",
+  "Formacao.html",
+  "Investigacao.html",
   "ProtecaoSocial.html",
+  "SClinicoEnf.html",
   "SClinicoMed.html",
-  "SClinicoEnf.html"
+  "Vacinacao.html",
+  "index.html",
+  "mim@uf.html"
 ]
